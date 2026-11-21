@@ -796,8 +796,7 @@ static int action_update_fw(struct cxl_memdev *memdev,
 	}
 
 	if (param.wait) {
-		while (cxl_memdev_fw_update_in_progress(memdev) ||
-		       cxl_memdev_fw_update_get_remaining(memdev) > 0)
+		while (cxl_memdev_fw_update_in_progress(memdev))
 			sleep(1);
 	}
 

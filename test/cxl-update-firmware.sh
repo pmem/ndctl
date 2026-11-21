@@ -181,6 +181,11 @@ test_cancel()
 	# cancellation is asynchronous, and the result looks the same as idle
 	wait_complete "$mem" 15
 	validate_fw_update_idle "$("$CXL" list -m "$mem" -F)"
+	# A cancel during the transfer leaves remaining_size non-zero,
+	# --wait must still return.
+	json="$(timeout 15 "$CXL" update-firmware -b "$CXL_TEST_BUS" --wait "$mem")" ||
+		err "$LINENO"
+	validate_fw_update_idle "$json"
 	# no need to check_sha
 	rm "$file"
 }
