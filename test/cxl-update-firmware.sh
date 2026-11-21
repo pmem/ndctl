@@ -61,17 +61,15 @@ wait_complete()
 	while true; do
 		json="$("$CXL" list -m "$mem" -F)"
 		in_prog="$(jq -r '.[].firmware.fw_update_in_progress' <<< "$json")"
-		if [[ $in_prog == "true" ]]; then
-			sleep 1
-			waited="$((waited + 1))"
-			continue
-		else
+		if [[ $in_prog != "true" ]]; then
 			break
 		fi
 		if (( waited == max_wait )); then
 			echo "completion timeout for $mem"
 			err "$LINENO"
 		fi
+		sleep 1
+		waited="$((waited + 1))"
 	done
 }
 
@@ -149,7 +147,7 @@ test_nonblocking_update()
 	mem="$(find_memdevs 1)"
 	json=$(do_update_fw -F "$file" "$mem")
 	validate_fw_update_in_progress "$json"
-	wait_complete "$mem" 15
+	wait_complete "$mem" 30
 	validate_fw_update_idle "$("$CXL" list -m "$mem" -F)"
 	check_sha "$mem" "$file"
 	rm "$file"
