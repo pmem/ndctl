@@ -41,12 +41,43 @@ set_log_start_time() {
 	log_start_time=$(date '+%Y-%m-%d %H:%M:%S.%3N')
 }
 
+wait_for_expected_log() {
+	local pattern="$1"
+	local timeout=5
+	local log
+
+	if ! log=$(journalctl --reverse --dmesg --since "$log_start_time"); then
+		return 1
+	fi
+
+	if echo "$log" | grep -Eq "$pattern"; then
+		echo "$log"
+		return 0
+	fi
+
+	while [ $timeout -gt 0 ]; do
+		sleep 1
+		timeout=$((timeout - 1))
+
+		if ! log=$(journalctl --reverse --dmesg --since "$log_start_time"); then
+			return 1
+		fi
+
+		if echo "$log" | grep -Eq "$pattern"; then
+			echo "$log"
+			return 0
+		fi
+	done
+
+	return 1
+}
+
 check_dmesg_results() {
 	local nr_entries=$1
 	local expect_failures=${2:-false} # Optional param, builtin true|false
 	local log nr_pass nr_fail
 
-	log=$(journalctl --reverse --dmesg --since "$log_start_time")
+	log=$(wait_for_expected_log "CXL translate test completed") || err "$LINENO"
 
 	nr_pass=$(echo "$log" | grep -c "CXL Translate Test.*PASS") || nr_pass=0
 	nr_fail=$(echo "$log" | grep -c "CXL Translate Test.*FAIL") || nr_fail=0
@@ -309,10 +340,7 @@ test_internal() {
 	rmmod cxl-translate 2>/dev/null || true
 	modprobe cxl_translate
 
-	local log
-	log=$(journalctl --reverse --dmesg --since "$log_start_time")
-
-	if echo "$log" | grep -q "Internal validation test completed successfully"; then
+	if wait_for_expected_log "Internal validation test completed successfully"; then
 		echo "Internal validation test: PASS"
 	else
 		echo "Internal validation test: FAIL"
