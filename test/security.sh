@@ -158,6 +158,52 @@ test_security_unlock()
 	remove_passphrase
 }
 
+# Write a malformed command to the security attribute and expect EINVAL.
+# ndctl only sends complete commands, so this exercises the kernel's own
+# argument checking.
+write_malformed()
+{
+	local attr="/sys/bus/nd/devices/$dev/security"
+	local out
+
+	if out="$(printf '%s\n' "$1" 2>&1 >"$attr")"; then
+		echo "'$1' was accepted, expected EINVAL"
+		err "$LINENO"
+	fi
+	if [[ "$out" != *"Invalid argument"* ]]; then
+		echo "'$1' failed with '$out', expected EINVAL"
+		err "$LINENO"
+	fi
+	sstate="$(get_security_state)"
+	if [ "$sstate" != "unlocked" ]; then
+		echo "Incorrect security state after '$1': $sstate expected: unlocked"
+		err "$LINENO"
+	fi
+}
+
+test_security_reject_malformed_commands()
+{
+	local key
+
+	check_min_kver "7.5" || return 0
+
+	setup_passphrase
+	key="$(keyctl search @u encrypted nvdimm:"$id")"
+
+	# missing key ids
+	write_malformed "disable"
+	write_malformed "erase"
+	write_malformed "overwrite"
+	write_malformed "update $key"
+	# a single id longer than the old 10 character token limit
+	write_malformed "update 12345678901"
+	# extra fields
+	write_malformed "disable $key 0"
+	write_malformed "update $key $key 0"
+
+	remove_passphrase
+}
+
 # This should always be the last nvdimm security test.
 # with security frozen, nfit_test must be removed and is no longer usable
 test_security_freeze()
@@ -242,6 +288,8 @@ echo "Test: security setup and erase"
 test_security_setup_and_erase
 echo "Test: security unlock"
 test_security_unlock
+echo "Test: security reject malformed commands"
+test_security_reject_malformed_commands
 
 # Freeze should always be the last nvdimm security test because it locks
 # security state and require nfit_test module unload. However, this does
