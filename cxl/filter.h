@@ -7,6 +7,11 @@
 #include <util/log.h>
 #include <util/json.h>
 
+static inline const char *cxl_list_sep(void)
+{
+	return " ,";
+}
+
 struct cxl_filter_params {
 	const char *memdev_filter;
 	const char *serial_filter;

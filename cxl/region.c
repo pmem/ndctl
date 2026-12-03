@@ -126,21 +126,19 @@ static const char *to_csv(int *count, const char **strings)
 	ssize_t len = 0, cursor = 0;
 	int i, new_count = 0, emitted = 0;
 	char *csv, *list, *save;
-	const char *arg, *sep;
+	const char *arg, *sep = cxl_list_sep();
 
 	if (!*count)
 		return NULL;
 
 	for (i = 0; i < *count; i++) {
 		/*
-		 * An entry may itself be space- or comma-separated. strtok_r()
-		 * modifies @list, so choose the separator before tokenizing.
+		 * An entry may itself be a space- or comma-separated list.
 		 */
 		list = strdup(strings[i]);
 		if (!list)
 			return NULL;
 
-		sep = which_sep(list);
 		for (arg = strtok_r(list, sep, &save); arg;
 		     arg = strtok_r(NULL, sep, &save)) {
 			len += strlen(arg);
@@ -162,7 +160,6 @@ static const char *to_csv(int *count, const char **strings)
 			return NULL;
 		}
 
-		sep = which_sep(list);
 		for (arg = strtok_r(list, sep, &save); arg;
 		     arg = strtok_r(NULL, sep, &save)) {
 			cursor += snprintf(csv + cursor, len - cursor, "%s%s",
@@ -187,7 +184,7 @@ static struct sort_context {
 static int memdev_filter_pos(struct json_object *jobj, const char *_csv)
 {
 	struct cxl_memdev *memdev = json_object_get_userdata(jobj);
-	const char *sep = which_sep(_csv);
+	const char *sep = cxl_list_sep();
 	char *csv, *save;
 	const char *arg;
 	int pos;
@@ -229,7 +226,7 @@ static int memdev_sort(const void *a, const void *b)
 static bool validate_target_list(struct json_object *jmemdevs, const char *csv)
 {
 	int i, nr_memdevs = json_object_array_length(jmemdevs);
-	const char *arg, *sep = which_sep(csv);
+	const char *arg, *sep = cxl_list_sep();
 	struct json_object *jobj;
 	struct cxl_memdev *memdev;
 	bool valid = true;

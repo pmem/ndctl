@@ -12,15 +12,6 @@
 #include "filter.h"
 #include "json.h"
 
-static const char *which_sep(const char *filter)
-{
-	if (strchr(filter, ' '))
-		return " ";
-	if (strchr(filter, ','))
-		return ",";
-	return " ";
-}
-
 bool cxl_filter_has(const char *__filter, const char *needle)
 {
 	char *filter, *save;
@@ -36,8 +27,8 @@ bool cxl_filter_has(const char *__filter, const char *needle)
 	if (!filter)
 		return false;
 
-	for (arg = strtok_r(filter, which_sep(__filter), &save); arg;
-	     arg = strtok_r(NULL, which_sep(__filter), &save))
+	for (arg = strtok_r(filter, cxl_list_sep(), &save); arg;
+	     arg = strtok_r(NULL, cxl_list_sep(), &save))
 		if (strstr(arg, needle))
 			break;
 
@@ -53,6 +44,7 @@ struct cxl_endpoint *util_cxl_endpoint_filter(struct cxl_endpoint *endpoint,
 	char *ident, *save;
 	const char *arg;
 	int endpoint_id;
+	char c;
 
 	if (!__ident)
 		return endpoint;
@@ -61,13 +53,13 @@ struct cxl_endpoint *util_cxl_endpoint_filter(struct cxl_endpoint *endpoint,
 	if (!ident)
 		return NULL;
 
-	for (arg = strtok_r(ident, which_sep(__ident), &save); arg;
-	     arg = strtok_r(NULL, which_sep(__ident), &save)) {
+	for (arg = strtok_r(ident, cxl_list_sep(), &save); arg;
+	     arg = strtok_r(NULL, cxl_list_sep(), &save)) {
 		if (strcmp(arg, "all") == 0)
 			break;
 
-		if ((sscanf(arg, "%d", &endpoint_id) == 1 ||
-		     sscanf(arg, "endpoint%d", &endpoint_id) == 1) &&
+		if ((sscanf(arg, "%d%c", &endpoint_id, &c) == 1 ||
+		     sscanf(arg, "endpoint%d%c", &endpoint_id, &c) == 1) &&
 		    cxl_endpoint_get_id(endpoint) == endpoint_id)
 			break;
 
@@ -90,6 +82,7 @@ static struct cxl_port *__util_cxl_port_filter(struct cxl_port *port,
 	char *ident, *save;
 	const char *arg;
 	int port_id;
+	char c;
 
 	if (!__ident)
 		return port;
@@ -98,8 +91,8 @@ static struct cxl_port *__util_cxl_port_filter(struct cxl_port *port,
 	if (!ident)
 		return NULL;
 
-	for (arg = strtok_r(ident, which_sep(__ident), &save); arg;
-	     arg = strtok_r(NULL, which_sep(__ident), &save)) {
+	for (arg = strtok_r(ident, cxl_list_sep(), &save); arg;
+	     arg = strtok_r(NULL, cxl_list_sep(), &save)) {
 		if (strcmp(arg, "all") == 0)
 			break;
 
@@ -112,8 +105,8 @@ static struct cxl_port *__util_cxl_port_filter(struct cxl_port *port,
 		if (strcmp(arg, "endpoint") == 0 && cxl_port_is_endpoint(port))
 			break;
 
-		if ((sscanf(arg, "%d", &port_id) == 1 ||
-		     sscanf(arg, "port%d", &port_id) == 1) &&
+		if ((sscanf(arg, "%d%c", &port_id, &c) == 1 ||
+		     sscanf(arg, "port%d%c", &port_id, &c) == 1) &&
 		    cxl_port_get_id(port) == port_id)
 			break;
 
@@ -185,8 +178,8 @@ struct cxl_dport *util_cxl_dport_filter(struct cxl_dport *dport,
 	if (!ident)
 		return NULL;
 
-	for (arg = strtok_r(ident, which_sep(__ident), &save); arg;
-	     arg = strtok_r(NULL, which_sep(__ident), &save)) {
+	for (arg = strtok_r(ident, cxl_list_sep(), &save); arg;
+	     arg = strtok_r(NULL, cxl_list_sep(), &save)) {
 		if (strcmp(arg, cxl_dport_get_devname(dport)) == 0)
 			break;
 	}
@@ -213,6 +206,7 @@ struct cxl_bus *util_cxl_bus_filter(struct cxl_bus *bus, const char *__ident)
 	char *ident, *save;
 	const char *arg;
 	int bus_id;
+	char c;
 
 	if (!__ident)
 		return bus;
@@ -221,13 +215,13 @@ struct cxl_bus *util_cxl_bus_filter(struct cxl_bus *bus, const char *__ident)
 	if (!ident)
 		return NULL;
 
-	for (arg = strtok_r(ident, which_sep(__ident), &save); arg;
-	     arg = strtok_r(NULL, which_sep(__ident), &save)) {
+	for (arg = strtok_r(ident, cxl_list_sep(), &save); arg;
+	     arg = strtok_r(NULL, cxl_list_sep(), &save)) {
 		if (strcmp(arg, "all") == 0)
 			break;
 
-		if ((sscanf(arg, "%d", &bus_id) == 1 ||
-		     sscanf(arg, "root%d", &bus_id) == 1) &&
+		if ((sscanf(arg, "%d%c", &bus_id, &c) == 1 ||
+		     sscanf(arg, "root%d%c", &bus_id, &c) == 1) &&
 		    cxl_bus_get_id(bus) == bus_id)
 			break;
 
@@ -312,8 +306,8 @@ util_cxl_memdev_serial_filter(struct cxl_memdev *memdev, const char *__serials)
 	if (!serials)
 		return NULL;
 
-	for (arg = strtok_r(serials, which_sep(__serials), &save); arg;
-	     arg = strtok_r(NULL, which_sep(__serials), &save)) {
+	for (arg = strtok_r(serials, cxl_list_sep(), &save); arg;
+	     arg = strtok_r(NULL, cxl_list_sep(), &save)) {
 		serial = strtoull(arg, &end, 0);
 		if (!arg[0] || end[0] != 0)
 			continue;
@@ -334,6 +328,7 @@ struct cxl_memdev *util_cxl_memdev_filter(struct cxl_memdev *memdev,
 	char *ident, *save;
 	const char *name;
 	int memdev_id;
+	char c;
 
 	if (!__ident)
 		return util_cxl_memdev_serial_filter(memdev, serials);
@@ -342,13 +337,13 @@ struct cxl_memdev *util_cxl_memdev_filter(struct cxl_memdev *memdev,
 	if (!ident)
 		return NULL;
 
-	for (name = strtok_r(ident, which_sep(__ident), &save); name;
-	     name = strtok_r(NULL, which_sep(__ident), &save)) {
+	for (name = strtok_r(ident, cxl_list_sep(), &save); name;
+	     name = strtok_r(NULL, cxl_list_sep(), &save)) {
 		if (strcmp(name, "all") == 0)
 			break;
 
-		if ((sscanf(name, "%d", &memdev_id) == 1 ||
-		     sscanf(name, "mem%d", &memdev_id) == 1) &&
+		if ((sscanf(name, "%d%c", &memdev_id, &c) == 1 ||
+		     sscanf(name, "mem%d%c", &memdev_id, &c) == 1) &&
 		    cxl_memdev_get_id(memdev) == memdev_id)
 			break;
 
@@ -432,6 +427,7 @@ struct cxl_decoder *util_cxl_decoder_filter(struct cxl_decoder *decoder,
 	int pid, did;
 	char *ident, *save;
 	const char *name;
+	char c;
 
 	if (!__ident)
 		return decoder;
@@ -440,8 +436,8 @@ struct cxl_decoder *util_cxl_decoder_filter(struct cxl_decoder *decoder,
 	if (!ident)
 		return NULL;
 
-	for (name = strtok_r(ident, which_sep(__ident), &save); name;
-	     name = strtok_r(NULL, which_sep(__ident), &save)) {
+	for (name = strtok_r(ident, cxl_list_sep(), &save); name;
+	     name = strtok_r(NULL, cxl_list_sep(), &save)) {
 		if (strcmp(name, "all") == 0)
 			break;
 
@@ -452,8 +448,8 @@ struct cxl_decoder *util_cxl_decoder_filter(struct cxl_decoder *decoder,
 		if (strcmp(name, "endpoint") == 0 && cxl_port_is_endpoint(port))
 			break;
 
-		if ((sscanf(name, "%d.%d", &pid, &did) == 2 ||
-		     sscanf(name, "decoder%d.%d", &pid, &did) == 2) &&
+		if ((sscanf(name, "%d.%d%c", &pid, &did, &c) == 2 ||
+		     sscanf(name, "decoder%d.%d%c", &pid, &did, &c) == 2) &&
 		    cxl_port_get_id(port) == pid &&
 		    cxl_decoder_get_id(decoder) == did)
 			break;
@@ -668,6 +664,7 @@ struct cxl_region *util_cxl_region_filter(struct cxl_region *region,
 	char *ident, *save;
 	const char *name;
 	int id;
+	char c;
 
 	if (!__ident)
 		return region;
@@ -676,13 +673,13 @@ struct cxl_region *util_cxl_region_filter(struct cxl_region *region,
 	if (!ident)
 		return NULL;
 
-	for (name = strtok_r(ident, which_sep(__ident), &save); name;
-	     name = strtok_r(NULL, which_sep(__ident), &save)) {
+	for (name = strtok_r(ident, cxl_list_sep(), &save); name;
+	     name = strtok_r(NULL, cxl_list_sep(), &save)) {
 		if (strcmp(name, "all") == 0)
 			break;
 
-		if ((sscanf(name, "%d", &id) == 1 ||
-		     sscanf(name, "region%d", &id) == 1) &&
+		if ((sscanf(name, "%d%c", &id, &c) == 1 ||
+		     sscanf(name, "region%d%c", &id, &c) == 1) &&
 		    cxl_region_get_id(region) == id)
 			break;
 
