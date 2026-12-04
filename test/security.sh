@@ -125,26 +125,26 @@ freeze_security()
 	$NDCTL freeze-security "$dev"
 }
 
-test_1_security_setup_and_remove()
+test_security_setup_and_remove()
 {
 	setup_passphrase
 	remove_passphrase
 }
 
-test_2_security_setup_and_update()
+test_security_setup_update_and_remove()
 {
 	setup_passphrase
 	update_security
 	remove_passphrase
 }
 
-test_3_security_setup_and_erase()
+test_security_setup_and_erase()
 {
 	setup_passphrase
 	erase_security
 }
 
-test_4_security_unlock()
+test_security_unlock()
 {
 	setup_passphrase
 	lock_dimm
@@ -160,7 +160,7 @@ test_4_security_unlock()
 
 # This should always be the last nvdimm security test.
 # with security frozen, nfit_test must be removed and is no longer usable
-test_5_security_freeze()
+test_security_freeze()
 {
 	setup_passphrase
 	freeze_security
@@ -178,7 +178,7 @@ test_5_security_freeze()
 	fi
 }
 
-test_6_load_keys()
+test_load_keys()
 {
 	if keyctl search @u encrypted nvdimm:"$id"; then
 		keyctl unlink "$(keyctl search @u encrypted nvdimm:"$id")"
@@ -234,25 +234,25 @@ rc=1
 detect
 test_cleanup
 setup_keys
-echo "Test 1, security setup and remove"
-test_1_security_setup_and_remove
-echo "Test 2, security setup, update, and remove"
-test_2_security_setup_and_update
-echo "Test 3, security setup and erase"
-test_3_security_setup_and_erase
-echo "Test 4, unlock dimm"
-test_4_security_unlock
+echo "Test: security setup and remove"
+test_security_setup_and_remove
+echo "Test: security setup, update, and remove"
+test_security_setup_update_and_remove
+echo "Test: security setup and erase"
+test_security_setup_and_erase
+echo "Test: security unlock"
+test_security_unlock
 
 # Freeze should always be the last nvdimm security test because it locks
 # security state and require nfit_test module unload. However, this does
 # not impact any key management testing via libkeyctl.
-echo "Test 5, freeze security"
-test_5_security_freeze
+echo "Test: security freeze"
+test_security_freeze
 
 # Load-keys is independent of actual nvdimm security and is part of key
 # mangement testing.
-echo "Test 6, test load-keys"
-test_6_load_keys
+echo "Test: load-keys"
+test_load_keys
 
 test_cleanup
 post_cleanup
