@@ -36,6 +36,16 @@ readarray -t mem < <($CXL list -M -d $decoder | jq -r ".[].memdev")
 readarray -t endpoint < <($CXL reserve-dpa -t pmem ${mem[*]} -s $((256<<20)) |
 			  jq -r ".[] | .decoder.decoder")
 
+# a mode write that would move an endpoint decoder's DPA allocation to
+# another partition must fail and leave the mode unchanged
+if check_min_kver "7.5"; then
+	ep="/sys/bus/cxl/devices/${endpoint[0]}"
+	if echo ram > "$ep/mode" 2>/dev/null; then
+		err "$LINENO: mode change of ${endpoint[0]} with DPA allocated succeeded"
+	fi
+	[ "$(cat "$ep/mode")" = "pmem" ] || err "$LINENO: ${endpoint[0]} mode changed"
+fi
+
 # instantiate an empty region
 region=$(cat /sys/bus/cxl/devices/$decoder/create_pmem_region)
 echo $region > /sys/bus/cxl/devices/$decoder/create_pmem_region
