@@ -25,7 +25,7 @@ To enable warning alert, set both *threshold=value* and *alert=on*. To
 disable warning alert, set only *alert=off*. Other cases would cause
 errors.
 
-Use "cxl list -m \<memdev\> -A" to examine the programming warning
+Use "cxl list -m \<memdev> -A" to examine the programming warning
 threshold capabilities of a device.
 
 # EXAMPLES
@@ -94,38 +94,38 @@ Disable warning alert for life_used.
 
 # OPTIONS
 
-\<memory device(s)\>  
+\<memory device(s)>  
 A *memX* device name, or a memdev id number. Restrict the operation to
 the specified memdev(s). The keyword *all* can be specified to indicate
 the lack of any restriction.
 
 `-S; --serial`  
-Rather an a memdev id number, interpret the \<memdev\> argument(s) as a
+Rather an a memdev id number, interpret the \<memdev> argument(s) as a
 list of serial numbers.
 
 `-L; --life-used-threshold=`  
-Set \<value\> for the life used warning alert threshold.
+Set \<value> for the life used warning alert threshold.
 
 `--life-used-alert=`  
 Enable or disable the life used warning alert. Options are *on* or
 *off*.
 
 `-O; --over-temperature-threshold=`  
-Set \<value\> for the device over temperature warning alert threshold.
+Set \<value> for the device over temperature warning alert threshold.
 
 `--over-temperature-alert=`  
 Enable or disable the device over temperature warning alert. Options are
 *on* or *off*.
 
 `-U; --under-temperature-threshold=`  
-Set \<value\> for the device under temperature warning alert threshold.
+Set \<value> for the device under temperature warning alert threshold.
 
 `--under-temperature-alert=`  
 Enable or disable the device under temperature warning alert. Options
 are *on* or *off*.
 
 `-V; --volatile-mem-err-threshold=`  
-Set \<value\> for the corrected volatile memory error warning alert
+Set \<value> for the corrected volatile memory error warning alert
 threshold.
 
 `--volatile-mem-err-alert=`  
@@ -133,7 +133,7 @@ Enable or disable the corrected volatile memory error warning alert.
 Options are *on* or *off*.
 
 `-P; --pmem-err-threshold=`  
-Set \<value\> for the corrected persistent memory error warning alert
+Set \<value> for the corrected persistent memory error warning alert
 threshold.
 
 `--pmem-err-alert=`  

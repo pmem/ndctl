@@ -353,8 +353,8 @@ buses, ports, and endpoints) in the listing.
 `-d; --decoder`  
 Specify CXL decoder device name(s), device id(s), or decoder type names
 to filter the emitted decoder(s). The format for a decoder name is
-"decoder\<port_id\>.\<instance_id\>". The possible decoder type names
-are "root", "switch", or "endpoint", similar to the port filter syntax.
+"decoder\<port_id>.\<instance_id>". The possible decoder type names are
+"root", "switch", or "endpoint", similar to the port filter syntax.
 
 `-T; --targets`  
 Extend decoder listings with downstream port target information, port
@@ -490,14 +490,14 @@ and can be used to override omitted flags for showing specific
 information. Note that cxl list --verbose --verbose is equivalent to cxl
 list -vv.
 
-- **-v** Enable --memdevs, --regions, --buses, --ports, --decoders, and
-  --targets.
+-   **-v** Enable --memdevs, --regions, --buses, --ports, --decoders,
+    and --targets.
 
-- **-vv** Everything **-v** provides, plus include disabled devices with
-  --idle.
+-   **-vv** Everything **-v** provides, plus include disabled devices
+    with --idle.
 
-- **-vvv** Everything **-vv** provides, plus enable --health,
-  --partition, and --media-errors.
+-   **-vvv** Everything **-vv** provides, plus enable --health,
+    --partition, and --media-errors.
 
 `--debug`  
 If the cxl tool was built with debug enabled, turn on debug messages.

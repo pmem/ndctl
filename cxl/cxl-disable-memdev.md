@@ -19,13 +19,13 @@ bus/decoder/memdev/region operated on, even if the operation is a no-op.
 
 # OPTIONS
 
-\<memory device(s)\>  
+\<memory device(s)>  
 A *memX* device name, or a memdev id number. Restrict the operation to
 the specified memdev(s). The keyword *all* can be specified to indicate
 the lack of any restriction.
 
 `-S; --serial`  
-Rather an a memdev id number, interpret the \<memdev\> argument(s) as a
+Rather an a memdev id number, interpret the \<memdev> argument(s) as a
 list of serial numbers.
 
 <!-- -->

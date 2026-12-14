@@ -52,7 +52,7 @@ appropriate error will be emitted on stderr.
 
 # OPTIONS
 
-\<target(s)\>  
+\<target(s)>  
 The CXL targets that should be used to form the region. The number of
 *target* arguments must match the *--ways* option (if provided).
 
@@ -64,7 +64,7 @@ Restrict the operation to the specified bus.
 `-m; --memdevs`  
 Indicate that the non-option arguments for *target(s)* refer to memdev
 device names. If this option is omitted and no targets are specified
-then create-region uses the equivalent of *cxl list -M -d \$decoder*
+then create-region uses the equivalent of *cxl list -M -d $decoder*
 internally as the target list. Note that depending on the topology, for
 example with switches, the automatic target list ordering may not be
 valid and manual specification of the target list is required.
@@ -91,17 +91,27 @@ should be equal to the number of memdevs specified in --memdevs, if
 determined based on the number of memdev targets provided.
 
 `-g; --granularity=`  
-The interleave granularity for the new region. Must match the selected
-root decoder’s (if provided) granularity. If the root decoder is
-interleaved across more than one host-bridge then this value must match
-that granularity. Otherwise, for non-interleaved decode windows, any
-granularity can be specified as long as all devices support that
-setting.
+The interleave granularity for the new region. A granularity coarser
+than the root decoder’s is never legal. If the root decoder is
+interleaved across more than one host bridge, then for a given number of
+ways at most two granularities are legal:
+
+-   "root_ways \* root_granularity / ways", which creates a region finer
+    than the root. The root interleaves at its own coarser granularity
+    and the levels below it, host bridges and switches, refine
+    monotonically toward the region granularity.
+
+-   The root decoder granularity itself, which repeats the root
+    interleave pattern across a wider region. This is available only
+    when the root decoder ways are a power of two.
+
+        The two coincide when the region ways equal the root decoder ways. For
+        non-interleaved root decoders, any granularity can be specified as
+        long as all devices support that setting.
 
 `-d; --decoder=`  
-The root decoder that the region should be created under. If not
-supplied, the first cross-host bridge (if available), decoder that
-supports the largest interleave will be chosen.
+The root decoder under which to create the region. This option is
+required.
 
 `-Q; --enforce-qos`  
 Parameter to enforce qos_class mismatch failure. Region create operation

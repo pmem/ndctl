@@ -22,7 +22,7 @@ The starting point for all library interfaces is a *cxl_ctx* object,
 returned by [cxl_new](cxl_new). CXL *Type 3* memory devices and
 other CXL device objects are descendants of the cxl_ctx object, and can
 be iterated via an object an iterator API of the form
-cxl\_\<object\>\_foreach(\<parent object\>, \<object iterator\>).
+cxl\_\<object>\_foreach(\<parent object>, \<object iterator>).
 
 # MEMDEVS
 
@@ -152,24 +152,24 @@ A *cxl_cmd* is a reference counted object which is used to perform
 object is tied to a *cxl_memdev*. Associated library interfaces have the
 prefix *cxl_cmd\_*. Within this sub-class of interfaces, there are:
 
-- *cxl_cmd_new\_\*()* interfaces that allocate a new cxl_cmd object for
-  a given command type targeted at a given memdev. As part of the
-  command instantiation process the library validates that the command
-  is supported by the memory device, otherwise it returns NULL to
-  indicate *no support*. The libcxl command id is translated by the
-  kernel into a CXL standard opcode. See the potential command ids in
-  /usr/include/linux/cxl_mem.h.
+-   *cxl_cmd_new\_\*()* interfaces that allocate a new cxl_cmd object
+    for a given command type targeted at a given memdev. As part of the
+    command instantiation process the library validates that the command
+    is supported by the memory device, otherwise it returns NULL to
+    indicate *no support*. The libcxl command id is translated by the
+    kernel into a CXL standard opcode. See the potential command ids in
+    /usr/include/linux/cxl_mem.h.
 
-- *cxl_cmd\_\<name\>\_set\_\<field\>* interfaces that set specific
-  fields in a cxl_cmd
+-   *cxl_cmd\_\<name>\_set\_\<field>* interfaces that set specific
+    fields in a cxl_cmd
 
-- *cxl_cmd_submit* which submits the command via ioctl()
+-   *cxl_cmd_submit* which submits the command via ioctl()
 
-- *cxl_cmd\_\<name\>\_get\_\<field\>* interfaces that get specific
-  fields out of the command response
+-   *cxl_cmd\_\<name>\_get\_\<field>* interfaces that get specific
+    fields out of the command response
 
-- *cxl_cmd_get\_\** interfaces to get general command related
-  information.
+-   *cxl_cmd_get\_\** interfaces to get general command related
+    information.
 
 cxl_cmd_new_raw() supports so called *RAW* commands where the command id
 is *RAW* and it carries an unmodified CXL memory device command payload
@@ -320,7 +320,7 @@ first.
     int cxl_port_get_nr_dports(struct cxl_port *port);
     int cxl_port_decoders_committed(struct cxl_port *port);
 
-The port type is communicated via cxl_port_is\_\<type\>(). An *enabled*
+The port type is communicated via cxl_port_is\_\<type>(). An *enabled*
 port is one that has succeeded in discovering the CXL component
 registers in the host device and has enumerated its downstream ports. In
 order for a memdev to be enabled for CXL memory operation all CXL ports
@@ -452,6 +452,8 @@ more CXL decoder objects.
     bool cxl_decoder_is_volatile_capable(struct cxl_decoder *decoder);
     bool cxl_decoder_is_mem_capable(struct cxl_decoder *decoder);
     bool cxl_decoder_is_accelmem_capable(struct cxl_decoder *decoder);
+    bool cxl_decoder_is_back_invalidate_capable(struct cxl_decoder *decoder);
+    bool cxl_decoder_is_back_invalidate(struct cxl_decoder *decoder);
     bool cxl_decoder_is_locked(struct cxl_decoder *decoder);
 
 The kernel protects the enumeration of the physical address layout of
@@ -462,7 +464,7 @@ value of the base of the decoder’s decode range. A zero-sized decoder
 indicates a disabled decoder.
 
 Root level decoders only support limited set of memory types in their
-address range. The cxl_decoder_is\_\<memtype\>\_capable() helpers
+address range. The cxl_decoder_is\_\<memtype>\_capable() helpers
 identify what is supported. Switch level decoders, in contrast are
 capable of routing any memory type, i.e. they just forward along the
 memory type support from their parent port. Endpoint decoders follow the
@@ -473,6 +475,13 @@ mode. The type ultimately depends on the endpoint. For example an
 accelerator requires all decoders in its ancestry to be set to
 CXL_DECODER_TTYPE_ACCELERATOR, and conversely plain memory expander
 devices require CXL_DECODER_TTYPE_EXPANDER.
+
+Back-Invalidate (BI) follows the same split. A root decoder reports
+cxl_decoder_is_back_invalidate_capable() when its CFMWS carries the
+Back-Invalidate restriction, meaning HDM-DB regions may be created
+behind it. cxl_decoder_is_back_invalidate() reports whether an endpoint
+decoder is attached to an HDM-DB region, and returns false for root and
+switch decoders.
 
 Platform firmware may setup the CXL decode hierarchy before the OS
 boots, and may additionally require that the OS not change the decode
