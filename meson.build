@@ -1,5 +1,5 @@
 project('ndctl', 'c',
-  version : '85',
+  version : '86',
   meson_version: '>= 0.56.0',
   license : [
     'GPL-2.0',
@@ -300,16 +300,16 @@ config_h = configure_file(
 add_project_arguments('-include', 'config.h', language : 'c')
 
 LIBNDCTL_CURRENT=27
-LIBNDCTL_REVISION=5
+LIBNDCTL_REVISION=6
 LIBNDCTL_AGE=21
 
 LIBDAXCTL_CURRENT=8
-LIBDAXCTL_REVISION=2
+LIBDAXCTL_REVISION=3
 LIBDAXCTL_AGE=7
 
-LIBCXL_CURRENT=13
+LIBCXL_CURRENT=14
 LIBCXL_REVISION=0
-LIBCXL_AGE=12
+LIBCXL_AGE=13
 
 root_inc = include_directories(['.', 'ndctl', ])
 

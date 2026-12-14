@@ -19,7 +19,7 @@ dirty() {
 	fi
 }
 
-DEF_VER=85
+DEF_VER=86
 
 LF='
 '
